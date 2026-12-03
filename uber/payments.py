@@ -1410,7 +1410,7 @@ class ReceiptManager:
         if amount <= 0:
             return "There was an issue recording your payment."
 
-        self.items_to_add.add(ReceiptTransaction(receipt_id=self.receipt.id,
+        self.items_to_add.add(ReceiptTransaction(receipt=self.receipt,
                                                  intent_id=intent.id if intent else '',
                                                  method=method,
                                                  department=department or self.receipt.default_department,
