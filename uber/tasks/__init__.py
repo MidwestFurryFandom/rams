@@ -1,8 +1,8 @@
 from celery import Celery
-from celery.signals import after_setup_logger, beat_init, worker_process_init
+from celery.signals import after_setup_logger, beat_init, worker_init, worker_process_init
 
 from uber.config import _config as config_dict
-from uber.models import Session
+from uber.models import Session, initialize_db
 
 
 __all__ = ['celery']
