@@ -908,7 +908,8 @@ def restricted(func):
 
         admin_account_id = cherrypy.session.get('account_id', getattr(cherrypy.request, 'admin_account', None))
         attendee_account_id = cherrypy.session.get('attendee_account_id', getattr(cherrypy.request, 'attendee_account', None))
-        if not admin_account_id and not attendee_account_id and ('/staffing/' not in c.PAGE_PATH or c.ATTENDEE_ACCOUNTS_ENABLED):
+        kiosk_supervisor_id = cherrypy.session.get('kiosk_supervisor_id', None)
+        if not admin_account_id and not attendee_account_id and not kiosk_supervisor_id and ('/staffing/' not in c.PAGE_PATH or c.ATTENDEE_ACCOUNTS_ENABLED):
             return ajax_or_redirect(func, '../accounts/login?message=', "You are not logged in.", True)
 
         if '/staffing/' in c.PAGE_PATH:
@@ -931,7 +932,7 @@ def restricted(func):
                 return ajax_or_redirect(func, f'{redirect}?message=', message, True)
         elif admin_account_id is None:
             if getattr(func, 'kiosk_login', None):
-                if not cherrypy.session.get('kiosk_supervisor_id'):
+                if not kiosk_supervisor_id:
                     cherrypy.session.pop('kiosk_operator_id', None)
                     return ajax_or_redirect(func, '../accounts/login?message=',
                                      "Session timed out. Please have your supervisor log in.", True)
