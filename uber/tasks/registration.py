@@ -76,7 +76,7 @@ def create_badge_nums():
 @celery.task
 def update_receipt(attendee_id, params, session=None):
     session = session or Session()
-    attendee = session.attendee(attendee_id)
+    attendee = session.get(Attendee, attendee_id)
     receipt = session.get_receipt_by_model(attendee)
     if receipt:
         ReceiptManager.auto_update_receipt(session, attendee, receipt, params)
@@ -552,7 +552,8 @@ def send_receipt_email(receipt_id):
 
         to = getattr(email_to, 'email', getattr(email_to, 'email_address', ''))
 
-        EmailService.queue_email(session, 'receipt_info', to=to, data={'receiptinfo': receipt})
+        EmailService.queue_email(session, 'receipt_info', to=to, subject=f'Your {c.EVENT_NAME_AND_YEAR} receipt [#{receipt.reference_id}]',
+                                 data={'receiptinfo': receipt.to_dict(ReceiptInfo.to_dict_default_attrs + ['receipt_txns'])})
 
 
 @celery.task
@@ -606,7 +607,7 @@ def process_terminal_sale(workstation_num, terminal_id, model_id=None, pickup_gr
 
         if pickup_group_id:
             try:
-                pickup_group = session.badge_pickup_group(pickup_group_id)
+                pickup_group = session.get(BadgePickupGroup, pickup_group_id)
             except NoResultFound:
                 txn_tracker.internal_error = f"Badge pickup group {pickup_group_id} not found!"
                 session.commit()

@@ -22,6 +22,7 @@ from pytz import UTC
 import cherrypy
 import jinja2
 import phonenumbers
+from dateutil import parser as dateparser
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup, escape
 from phonenumbers import PhoneNumberFormat
@@ -66,6 +67,11 @@ def is_class(value):
 
 
 readable_join = JinjaEnv.jinja_filter(readable_join)
+
+
+@JinjaEnv.jinja_filter(name='iso_to_dt')
+def iso_to_dt(iso_str):
+    return dateparser.parse(iso_str)
 
 
 @JinjaEnv.jinja_filter(name='datetime')

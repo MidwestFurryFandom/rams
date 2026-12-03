@@ -243,7 +243,7 @@ if c.ATTENDEE_ACCOUNTS_ENABLED:
 
 if c.AUTHORIZENET_LOGIN_ID:
     AutomatedEmailFixture(
-        None, f'Your {c.EVENT_NAME_AND_YEAR} receipt ' + '[#{receiptinfo.reference_id}]',
+        None, f'Your {c.EVENT_NAME_AND_YEAR} receipt',
         'reg_workflow/receipt.html', None,
         'receipt_info',
         sender=c.ADMIN_EMAIL,
