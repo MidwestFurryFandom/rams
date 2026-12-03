@@ -52,6 +52,9 @@ def run_startup_tasks(*args, **kwargs):
     for fn, a, kw in celery.conf.beat_startup_tasks:
         fn.delay(*a, **kw)
 
+@worker_init.connect
+def bind_model_getters(*args, **kwargs):
+    initialize_db()
 
 from uber.tasks import attractions  # noqa: F401, E402
 from uber.tasks import email  # noqa: F401, E402
