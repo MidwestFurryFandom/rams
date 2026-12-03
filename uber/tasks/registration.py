@@ -588,7 +588,7 @@ def close_out_terminals(workstation_and_terminal_ids, who):
 @celery.task
 def process_terminal_sale(workstation_num, terminal_id, model_id=None, pickup_group_id=None, **kwargs):
     from uber.payments import SpinTerminalRequest
-    from uber.models import TxnRequestTracking, AdminAccount
+    from uber.models import TxnRequestTracking, AdminAccount, ArtShowApplication, Group
 
     message = ''
     c.REDIS_STORE.hset(c.REDIS_PREFIX + 'spin_terminal_txns:' + terminal_id, 'last_request_timestamp',
@@ -644,7 +644,7 @@ def process_terminal_sale(workstation_num, terminal_id, model_id=None, pickup_gr
             # Pickup groups get a custom payment description defined here, so get rid of whatever was passed in
             kwargs.pop("description", None)
 
-            payment_request = SpinTerminalRequest(terminal_id=terminal_id,
+            payment_request = SpinTerminalRequest(session, terminal_id=terminal_id,
                                                   receipt_email=account_email,
                                                   description="At-door registration for "
                                                   f"{readable_join(attendee_names_list)}",
@@ -669,18 +669,11 @@ def process_terminal_sale(workstation_num, terminal_id, model_id=None, pickup_gr
                     return
                 session.add_all(receipt_manager.items_to_add)
         elif model_id:
-            try:
-                model = session.get(Attendee, model_id)
-            except NoResultFound:
-                try:
-                    model = session.group(model_id)
-                except NoResultFound:
-                    try:
-                        model = session.art_show_application(model_id)
-                    except NoResultFound:
-                        txn_tracker.internal_error = f"Could not find model {model_id}!"
-                        session.commit()
-                        return
+            model = session.get(Attendee, model_id) or session.get(Group, model_id) or session.get(ArtShowApplication, model_id)
+            if not model:
+                txn_tracker.internal_error = f"Could not find model {model_id}!"
+                session.commit()
+                return
             receipt = session.get_receipt_by_model(model, create_if_none="DEFAULT")
             payment_request = SpinTerminalRequest(session, terminal_id=terminal_id,
                                                   receipt=receipt,
