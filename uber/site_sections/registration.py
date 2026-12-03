@@ -62,8 +62,8 @@ def check_volunteering_doc(session, attendee):
             if not volunteer_signnow_signed:
                 volunteer_signnow_signed = signnow_request.get_doc_signed_timestamp()
                 if volunteer_signnow_signed:
-                    volunteer_signnow_signed = datetime.fromtimestamp(int(signnow_signed))
-                    signnow_request.document.signed = signnow_signed
+                    volunteer_signnow_signed = datetime.fromtimestamp(int(volunteer_signnow_signed))
+                    signnow_request.document.signed = volunteer_signnow_signed
                     volunteer_signnow_link = ''
                     signnow_request.document.link = volunteer_signnow_link
 
