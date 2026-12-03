@@ -14,7 +14,7 @@ from uber.email import EmailService
 from uber.errors import HTTPRedirect
 from uber.files import FileService
 from uber.forms import load_forms
-from uber.models import AdminAccount, Attendee, Email, DeptMembership, Group, GuestGroup, PageViewTracking, Tracking
+from uber.models import AdminAccount, Attendee, Email, DeptMembership, Group, GuestGroup, PageViewTracking, Tracking, WorkstationAssignment
 from uber.utils import check, validate_model, add_opt, SignNowRequest
 from uber.payments import ReceiptManager
 
@@ -181,6 +181,10 @@ class Root:
         if group.is_new:
             form_list.append('LeaderInfo')
 
+        reg_station_id = cherrypy.session.get('reg_station', '')
+        workstation_assignment = session.query(WorkstationAssignment
+                                                ).filter_by(reg_station_id=reg_station_id or -1).first()
+
         forms = load_forms(params, group, form_list)
         for form in forms.values():
             if cherrypy.request.method != 'POST':
@@ -306,6 +310,7 @@ class Root:
             'signnow_signed': signnow_signed,
             'new_dealer': new_dealer,
             'payment_enabled': True if reg_station_id else False,
+            'workstation_assignment': workstation_assignment,
         }
 
     @ajax
