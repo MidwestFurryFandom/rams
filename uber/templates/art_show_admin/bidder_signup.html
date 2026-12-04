@@ -112,7 +112,7 @@
       {% if c.NUMBERED_BADGES %}<td>{{ attendee.badge_num }}</td>{% endif %}
       <td{% if attendee.art_show_application %} data-order="{{ attendee.art_show_application.display_name }}" data-search="{{ attendee.art_show_application.display_name }}"{% endif %}>
         {% if attendee.art_show_application %}
-        <a href="form?id={{ app.id }}">{{ attendee.art_show_application.display_name }}</a>
+        <a href="form?id={{ attendee.art_show_application.id }}">{{ attendee.art_show_application.display_name }}</a>
         {% else %}
         N/A
         {% endif %}
@@ -183,7 +183,7 @@
       {% if c.NUMBERED_BADGES %}<td>{{ attendee.badge_num }}</td>{% endif %}
       <td>
         {% if attendee.art_show_application %}
-        <a href="form?id={{ app.id }}">{{ attendee.art_show_application.display_name }}</a>
+        <a href="form?id={{ attendee.art_show_application.id }}">{{ attendee.art_show_application.display_name }}</a>
         {% else %}
         N/A
         {% endif %}
