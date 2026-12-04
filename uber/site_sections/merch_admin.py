@@ -73,7 +73,11 @@ class Root:
         }
 
     @ajax
+    @public
     def log_in_volunteer(self, session, message='', badge_num=''):
+        kiosk_supervisor_id = cherrypy.session.get('kiosk_supervisor_id', None)
+        if not kiosk_supervisor_id:
+            return {'success': False, 'message': 'Session timed out. Please have your supervisor log in.'}
         attendee = None
 
         if not badge_num:

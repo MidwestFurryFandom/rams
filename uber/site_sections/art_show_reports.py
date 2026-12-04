@@ -315,7 +315,7 @@ class Root:
     def banner_csv(self, out, session):
         out.writerow(['Banner Name', 'Locations'])
         for app in session.query(ArtShowApplication).filter(ArtShowApplication.status != c.DECLINED):
-            out.writerow([app.display_name, app.locations])
+            out.writerow([app.display_name, app.get_printable_locations()])
 
     @csv_file
     def approved_international_artists(self, out, session):
@@ -463,7 +463,7 @@ class Root:
         for piece in session.query(ArtShowPiece).join(ArtShowBidder).filter(ArtShowPiece.status == c.SOLD
                                                                             ).order_by(ArtShowBidder.bidder_num):
             current_row = [piece.app.artist_id + "-" + str(piece.piece_id),
-                           piece.app.locations,
+                           piece.locations,
                            piece.app.artist_name or piece.app.attendee.full_name,
                            piece.gallery_label,
                            format_currency(piece.winning_bid),
