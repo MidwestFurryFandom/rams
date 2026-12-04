@@ -553,7 +553,7 @@ class ArtShowPiece(MagModel, table=True):
         pdf.image(get_static_file_path('bidsheet.png'), x=0 + xplus, y=0 + yplus, w=306)
         pdf.set_font(normal_font_name, size=10)
         pdf.set_xy(81 + xplus, 27 + yplus)
-        pdf.cell(80, 16, text=self.app.locations, align="C")
+        pdf.cell(80, 16, text=self.locations, align="C")
         pdf.set_font("3of9", size=22)
         pdf.set_xy(163 + xplus, 15 + yplus)
         pdf.cell(132, 22, text=self.barcode_data, align="C")
