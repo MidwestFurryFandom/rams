@@ -211,14 +211,14 @@ class Root:
                 found_piece.winning_bidder_id = None
                 if found_piece.valid_quick_sale:
                     found_piece.status = c.QUICK_SALE
-                    message = f"ERROR: Piece {found_piece.artist_and_piece_id} set to {found_piece.status_label} for {format_currency(found_piece.quick_sale_price)}."
+                    message = f"Piece {found_piece.artist_and_piece_id} set to {found_piece.status_label} for {format_currency(found_piece.quick_sale_price)}."
                 else:
                     found_piece.status = c.RETURN
                 session.add(found_piece)
                 session.commit()
             elif action == 'get_info':
                 message = f"Piece {found_piece.artist_and_piece_id} information retrieved."
-                found_piece.history = session.query(Tracking).filter_by(fk_id=found_piece.id)
+                found_piece.history = session.query(Tracking).filter_by(fk_id=found_piece.id).order_by(Tracking.when.desc())
             elif action == 'set_winner':
                 if not bidder_num:
                     message = "ERROR: Please enter the winning bidder number."
@@ -267,7 +267,7 @@ class Root:
 
                 if found_bidder and not message:
                     receipt = session.query(ArtShowReceipt).filter(
-                        ArtShowReceipt.attendee_id == found_bidder.attendee.id).first()
+                        ArtShowReceipt.attendee_id == found_bidder.attendee.id, ArtShowReceipt.closed == None).first()
                     if not receipt:
                         receipt = ArtShowReceipt(attendee=found_bidder.attendee)
                         session.add(receipt)
@@ -498,7 +498,7 @@ class Root:
                 piece.status = c.HANGING
             elif params.get('check_in', None) and piece.status in [c.EXPECTED, c.HANGING]:
                 piece.status = c.HUNG
-            elif params.get('check_out', None) and piece.status == c.HUNG:
+            elif params.get('check_out', None) and piece.status in [c.HUNG, c.QUICK_SALE]:
                 # Account for the surprisingly-common situation where an
                 # artist checks out WHILE their pieces are actively being paid for
                 if piece.orig_value_of('status') == c.PAID:
@@ -619,8 +619,8 @@ class Root:
                 extra_info += " - Checked In"
             elif any([piece for piece in artist.art_show_pieces if piece.status == c.HANGING]):
                 extra_info += " - Hanging"
-            if artist.get_printable_locations(gallery):
-                extra_info += f" - {artist.get_printable_locations(gallery)}"
+            if artist.get_printable_locations(gallery, surface_type):
+                extra_info += f" - {artist.get_printable_locations(gallery, surface_type)}"
 
             json = {'id': artist.id, 'name': display_name, 'needed': panels, 'extra_info': extra_info}
             if assignments:
@@ -1117,7 +1117,7 @@ class Root:
                     elif msg_piece.status == c.RETURN:
                         message = "That piece ({}) is marked {}.".format(msg_piece.artist_and_piece_id,
                                                                          msg_piece.status_label)
-                    elif msg_piece in attendee.art_show_purchases:
+                    elif msg_piece in receipt.attendee.art_show_purchases:
                         message = "That piece ({}) was already sold to this buyer."\
                             .format(msg_piece.artist_and_piece_id)
                     else:
