@@ -1066,15 +1066,15 @@ class Root:
 
     def pieces_bought(self, session, id, search_text='', message='', **params):
         try:
-            receipt = session.query(ArtShowReceipt).filter(or_(ArtShowReceipt.id == id,
-                                                               ArtShowReceipt.attendee_id == id)).one()
-        except NoResultFound:
-            attendee = session.get(Attendee, id, options=[selectinload(Attendee.art_show_purchases)])
-            receipt = ArtShowReceipt(attendee=attendee)
-            session.add(receipt)
-            session.commit()
-        else:
-            attendee = session.get(Attendee, receipt.attendee_id, options=[selectinload(Attendee.art_show_purchases)])
+            receipt = session.art_show_receipt(id)
+        except Exception:
+            attendee = session.attendee(id)
+            if not attendee.art_show_receipt:
+                receipt = ArtShowReceipt(attendee=attendee)
+                session.add(receipt)
+                session.commit()
+            else:
+                receipt = attendee.art_show_receipt
 
         must_choose = False
         unclaimed_pieces = []
