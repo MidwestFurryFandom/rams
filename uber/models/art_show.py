@@ -344,13 +344,18 @@ class ArtShowApplication(MagModel, table=True):
             locations_list.extend([(id, f"{letter}{number}") for id, number in ids_numbers])
         return locations_list
 
-    def get_printable_locations(self, gallery=None):
+    def get_printable_locations(self, gallery=None, surface_type=None):
         if not c.USE_ASSIGNMENT_MAP:
             return self.locations
         if not gallery:
             assignments = self.assignments
         else:
-            assignments = self.general_assignments if gallery == c.GENERAL else self.mature_assignments
+            if surface_type == c.PANEL:
+                assignments = self.general_panel_assignments if gallery == c.GENERAL else self.mature_panel_assignments
+            elif surface_type == c.TABLE:
+                assignments = self.general_table_assignments if gallery == c.GENERAL else self.mature_table_assignments
+            else:
+                assignments = self.general_assignments if gallery == c.GENERAL else self.mature_assignments
 
         printable_locations = []
         locations_by_letter = defaultdict(list)

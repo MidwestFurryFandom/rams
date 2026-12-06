@@ -47,7 +47,8 @@ class Root:
         }
 
     def unpicked_up_receipts(self, session, message=''):
-        open_receipts = session.query(ArtShowReceipt).filter(ArtShowReceipt.closed == None).options(
+        open_receipts = session.query(ArtShowReceipt).filter(
+            ArtShowReceipt.closed == None, ArtShowReceipt.pieces.any()).options(
             selectinload(ArtShowReceipt.pieces), selectinload(ArtShowReceipt.art_show_payments),
             joinedload(ArtShowReceipt.attendee).joinedload(Attendee.art_show_bidder)
         )
