@@ -1503,6 +1503,8 @@ class Root:
 
     def feed(self, session, tracking_type='action', message='', page='1', what='', action='', **params):
         filters = []
+        or_filters = []
+
         if tracking_type == 'report':
             model = ReportTracking
         elif tracking_type == 'pageview':
@@ -1525,11 +1527,14 @@ class Root:
                 or_filters.append(model.which.ilike(like))
             if tracking_type == 'action':
                 or_filters.append(model.data.ilike(like))
-            feed = feed.filter(or_(*or_filters))
+
+            if or_filters:
+                feed = feed.filter(or_(*or_filters))
         if action:
             feed = feed.filter_by(action=action)
 
-        nonadmin_who_opts = [who for [who] in session.query(model.who).filter(model.who.contains('@')).distinct()] + ['non-admin']
+        nonadmin_who_opts = ['non-admin'] + [who for [who] in session.query(model.who).filter(model.who.contains('@')
+                                                                                              ).distinct().order_by(model.who)]
 
         return {
             'message': message,
@@ -1542,7 +1547,8 @@ class Root:
             'feed': get_page(page, feed),
             'action_opts': c.TRACKING_OPTS,
             'nonadmin_who_opts': nonadmin_who_opts,
-            'admin_who_opts': [who for [who] in session.query(model.who).filter(~model.who.in_(nonadmin_who_opts)).distinct()],
+            'admin_who_opts': [who for [who] in session.query(model.who).filter(~model.who.in_(nonadmin_who_opts)
+                                                                                ).distinct().order_by(model.who)],
         }
 
     @csrf_protected
